@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_batch_defect" model="ir.actions.act_window">
+        <field name="name">Batch Defects</field>
+        <field name="res_model">batch.defect</field>
+        <field name="view_mode">tree,form,pivot</field>
+    </record>
+
+    <menuitem id="menu_batch_defect_root" name="Defect Tracking" sequence="10"/>
+    <menuitem id="menu_batch_defect" name="Defects" parent="menu_batch_defect_root" action="batch_defect_tracker.action_batch_defect"/>
+
+    <record id="view_batch_defect_tree" model="ir.ui.view">
+        <field name="name">batch.defect.tree</field>
+        <field name="model">batch.defect</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="state == 'reported' and priority == 'critical'"
+                  decoration-warning="state == 'reported' and priority == 'major'"
+                  decoration-success="state == 'resolved'">
+                <field name="name"/>
+                <field name="batch_id" widget="many2one" options="{'no_create': True}"/>
+                <field name="defect_type"/>
+                <field name="machine_id" widget="many2one" options="{'no_create': True}"/>
+                <field name="operator_id" widget="many2one" options="{'no_create': True}"/>
+                <field name="priority" widget="priority"/>
+                <field name="state" widget="statusbar" statusbar_visible="reported,investigating,resolved"/>
+                <field name="date_reported"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_batch_defect_form" model="ir.ui.view">
+        <field name="name">batch.defect.form</field>
+        <field name="model">batch.defect</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_investigate" string="Start Investigation" type="object" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'reported')]}"/>
+                    <button name="action_resolve" string="Mark as Resolved" type="object" class="oe_highlight"
+                            attrs="{'invisible': [('state', '!=', 'investigating')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="reported,investigating,resolved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="batch_id" widget="many2one" options="{'no_create': True}"/>
+                            <field name="defect_type"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="machine_id" widget="many2one" options="{'no_create': True}"/>
+                            <field name="operator_id" widget="many2one" options="{'no_create': True}"/>
+                            <field name="date_reported"/>
+                            <field name="date_resolved"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <field name="description"/>
+                        </page>
+                        <page string="Resolution" attrs="{'invisible': [('state', '!=', 'resolved')]}">
+                            <field name="resolution_notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_batch_defect_pivot" model="ir.ui.view">
+        <field name="name">batch.defect.pivot</field>
+        <field name="model">batch.defect</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="machine_id" type="row"/>
+                <field name="defect_type" type="row"/>
+                <field name="priority" type="col"/>
+                <field name="id" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+</odoo>

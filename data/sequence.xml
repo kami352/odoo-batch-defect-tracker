@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_batch_defect" model="ir.sequence">
+        <field name="name">Batch Defect Reference</field>
+        <field name="code">batch.defect</field>
+        <field name="prefix">DEF-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
